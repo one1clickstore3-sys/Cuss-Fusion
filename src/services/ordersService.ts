@@ -155,6 +155,7 @@ export async function placeOrder(orderInput: {
  * Fetch orders for a specific customer
  */
 export async function getCustomerOrders(customerId: string): Promise<FirestoreOrder[]> {
+  if (!customerId || customerId === 'guest') return [];
   try {
     const ordersRef = collection(db, ORDERS_COLLECTION);
     const q = query(
@@ -186,6 +187,10 @@ export function subscribeToCustomerOrders(
   customerId: string, 
   callback: (orders: FirestoreOrder[]) => void
 ): () => void {
+  if (!customerId || customerId === 'guest') {
+    callback([]);
+    return () => {};
+  }
   try {
     const ordersRef = collection(db, ORDERS_COLLECTION);
     const q = query(ordersRef, where('customerId', '==', customerId));
@@ -195,7 +200,7 @@ export function subscribeToCustomerOrders(
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       callback(orders);
     }, (error) => {
-      console.error('[OrdersService] Snapshot error for customer orders:', error);
+      console.warn('[OrdersService] Snapshot info for customer orders:', error.message || error);
       callback([]);
     });
   } catch (err) {

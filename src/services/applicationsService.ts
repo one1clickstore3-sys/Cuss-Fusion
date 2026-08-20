@@ -73,6 +73,7 @@ export async function submitApplication(input: {
  * Check if a user has an active application
  */
 export async function getUserApplication(userId: string): Promise<Application | null> {
+  if (!userId || userId === 'guest') return null;
   try {
     const q = query(
       collection(db, APPLICATIONS_COLLECTION),
@@ -82,8 +83,8 @@ export async function getUserApplication(userId: string): Promise<Application | 
     if (snap.empty) return null;
     const docs = snap.docs.map((d) => d.data() as Application);
     return docs.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime())[0];
-  } catch (e) {
-    console.error('Error fetching user application:', e);
+  } catch (e: any) {
+    console.warn('[ApplicationsService] Info fetching user application:', e.message || e);
     return null;
   }
 }

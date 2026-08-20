@@ -74,8 +74,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     } catch (err: any) {
       console.error('Auth error:', err);
       let msg = err.message || 'An error occurred during authentication';
-      if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
-        msg = 'Invalid email or password. Please try again.';
+      if (err.code === 'auth/operation-not-allowed') {
+        msg = 'Email/Password login is not enabled in Firebase Console. Please use "Continue with Google" above for instant 1-click sign in!';
+      } else if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+        msg = 'Invalid email or password. Please try again or use Google Sign-In.';
       } else if (err.code === 'auth/email-already-in-use') {
         msg = 'This email is already registered. Please sign in instead.';
       } else if (err.code === 'auth/weak-password') {
