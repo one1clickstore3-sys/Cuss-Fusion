@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { LogoBrand } from './LogoBrand';
 import { Language, UserProfile } from '../types';
 import { useCart } from '../context/CartContext';
+import { useMedia } from '../context/MediaContext';
 import { WHATSAPP_PHONE_DISPLAY, getWhatsAppUrl } from '../lib/whatsapp';
 import { 
   Sun, 
@@ -19,7 +20,8 @@ import {
   Building2,
   PhoneCall,
   MessageCircle,
-  Users
+  Users,
+  Camera
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -58,6 +60,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   setIsDataSaver,
 }) => {
   const { itemCount } = useCart();
+  const { openMediaModal } = useMedia();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isUrdu = language === 'ur';
 
@@ -65,6 +68,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { href: '#products-section', en: 'Our Waters', ur: 'ہمارے منرل واٹرز' },
     { href: '#branding-section', en: 'Custom Branding', ur: 'پرائیویٹ لیبلنگ' },
     { href: '#elora-launch', en: 'Elora Launch', ur: 'ایلورا لانچ' },
+    { href: '#gallery-section', en: 'Photo Gallery', ur: 'فوٹو گیلری' },
     { href: '#factory-section', en: 'The Factory', ur: 'فیکٹری و پیوریفیکیشن' },
     { href: '#subscription-section', en: 'Subscription', ur: 'سبسکرپشن' },
     { href: '#minerals-section', en: 'Health Science', ur: 'طبی سائنس' },
@@ -131,6 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               size="md" 
               showRegNo={false} 
               variant="horizontal" 
+              allowEdit={true}
               onClick={onOpenCompanyProfile} 
               className="hover:opacity-95 transition-opacity"
             />
@@ -151,6 +156,16 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Utility Buttons & Role Portals via WhatsApp */}
           <div className="flex items-center gap-2 sm:gap-2.5">
+            {/* Edit Photos / Media Studio Button */}
+            <button
+              onClick={() => openMediaModal('logo')}
+              className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30 transition-all cursor-pointer"
+              title="Change Logo, Bottle Photos & Gallery"
+              id="nav-media-studio-btn"
+            >
+              <Camera className="w-3.5 h-3.5 text-sky-400" />
+              <span>{isUrdu ? 'فوٹو اسٹوڈیو' : 'Photo Studio'}</span>
+            </button>
             {/* Wholesaler Inquiries Button */}
             <button
               onClick={onOpenWholesaler}
@@ -294,6 +309,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               <MessageCircle className="w-4 h-4" />
               <span>Order via WhatsApp ({WHATSAPP_PHONE_DISPLAY})</span>
             </a>
+
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                openMediaModal('logo');
+              }}
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40"
+            >
+              <Camera className="w-4 h-4 text-sky-400" />
+              <span>📸 Edit Logo, Bottle Photos & Gallery</span>
+            </button>
 
             <button
               onClick={() => {

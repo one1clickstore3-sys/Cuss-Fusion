@@ -1,4 +1,4 @@
-import { ProductItem, SubscriptionPlan, DeliveryShipment } from './types';
+import { ProductItem, SubscriptionPlan, DeliveryShipment, GalleryItem } from './types';
 
 export const COMPANY_INFO = {
   name: "CUSS FUSION PVT LTD",
@@ -322,6 +322,126 @@ export const INITIAL_SHIPMENT: DeliveryShipment = {
       completed: false,
       description: "Contactless delivery with sanitized seal verification."
     }
+  ]
+};
+
+export const INITIAL_GALLERY_PHOTOS: GalleryItem[] = [
+  {
+    id: "gal-1",
+    title: "Automated Bottling Line & Cleanroom",
+    urduTitle: "خودکار بوتلنگ پلانٹ اور کلین روم",
+    category: "facility",
+    url: "/src/assets/images/factory_facility_1787208979102.jpg",
+    caption: "Touch-free Class 10,000 automated bottling and sealing cleanroom at Industrial Estate Hayatabad.",
+    urduCaption: "حیات آباد انڈسٹریل اسٹیٹ میں جدید خودکار اور جراثیم سے پاک فلنگ لائن۔",
+    badge: "Plant #01 Peshawar",
+    featured: true,
+  },
+  {
+    id: "gal-2",
+    title: "ZEYNO Pure Mineral Diamond Bottles",
+    urduTitle: "زینو پیور منرل واٹر ڈائمنڈ بوتلیں",
+    category: "products",
+    url: "/src/assets/images/zeyno_bottle_1787208952464.jpg",
+    caption: "Crystalline diamond-twist bottles infused with balanced calcium, magnesium, and potassium.",
+    urduCaption: "روزمرہ تروتازگی اور صحت مند خاندان کے لیے اعلیٰ معیار کا منرل واٹر۔",
+    badge: "Bestseller",
+    featured: true,
+  },
+  {
+    id: "gal-3",
+    title: "ELORA Luxury pH 8.8+ Alkaline Water",
+    urduTitle: "ایلورا لگژری الکلائن واٹر 8.8+",
+    category: "products",
+    url: "/src/assets/images/aloura_bottle_1787208965764.jpg",
+    caption: "The Essence of Purity. Luxury arched royal blue presentation engineered for VIP dining & wellness.",
+    urduCaption: "اعلیٰ ترین کوالٹی، خوبصورت بوتل اور قدرتی الکلائن ہائیڈریشن۔",
+    badge: "Upcoming Launch",
+    featured: true,
+  },
+  {
+    id: "gal-4",
+    title: "PSQCA & PCRWR Certified Lab Testing",
+    urduTitle: "لیبارٹری ٹیسٹنگ اور کوالٹی اشورنس",
+    category: "lab",
+    url: "https://images.unsplash.com/photo-1582719471384-894fbb16e074?auto=format&fit=crop&w=1000&q=80",
+    caption: "Every batch is verified through microbiological culture and chemical spectrometry before dispatch.",
+    urduCaption: "ہر لاٹ کا مائیکرو بائیولوجیکل اور کیمیائی تجزیہ کر کے تصدیق کی جاتی ہے۔",
+    badge: "PSQCA Verified",
+  },
+  {
+    id: "gal-5",
+    title: "Custom Restaurant & Banquet Branding",
+    urduTitle: "ریسٹورنٹس اور شادی ہالز کے لیے کسٹم برانڈنگ",
+    category: "branding",
+    url: "https://images.unsplash.com/photo-1559839914-17aae19cec71?auto=format&fit=crop&w=1000&q=80",
+    caption: "Turnkey personalized private label water bottles with custom waterproof logos for dining establishments.",
+    urduCaption: "آپ کے ریسٹورنٹ یا ہوٹل کے اپنے برانڈ نام اور لوگو کے ساتھ تیار کردہ بوتلیں۔",
+    badge: "We Bottle Your Brand",
+    featured: true,
+  },
+  {
+    id: "gal-6",
+    title: "Reverse Osmosis Membrane Desalination",
+    urduTitle: "ریورس اوسموسس (RO) ممبرین یونٹ",
+    category: "facility",
+    url: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80",
+    caption: "High-pressure semi-permeable membranes systematically balance total dissolved solids (TDS).",
+    urduCaption: "جدید جھلیوں کے ذریعے پانی کے تمام نمکیات کو متوازن اور پاکیزہ بنایا جاتا ہے۔",
+    badge: "9-Stage RO",
+  },
+  {
+    id: "gal-7",
+    title: "Peshawar Express Delivery Fleet",
+    urduTitle: "پشاور میں محفوظ اور بروقت ڈلیوری وینز",
+    category: "fleet",
+    url: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1000&q=80",
+    caption: "Dedicated logistics fleet serving Hayatabad, University Road, Saddar, and greater Khyber Pakhtunkhwa.",
+    urduCaption: "پشاور اور خیبر پختونخوا میں آپ کی دہلیز تک بروقت اور محفوظ فراہمی۔",
+    badge: "Fast Dispatch",
+  },
+  {
+    id: "gal-8",
+    title: "Hygienic 19L Dispenser Refill Station",
+    urduTitle: "19 لیٹر ڈسپنسر ری فلنگ اسٹیشن",
+    category: "facility",
+    url: "https://images.unsplash.com/photo-1548839140-29a749e1bc4e?auto=format&fit=crop&w=1000&q=80",
+    caption: "Automated sanitization and pressure sealing of 19L corporate and household dispenser gallons.",
+    urduCaption: "گھروں اور دفاتر کے لیے 19 لیٹر گیلنز کی خودکار صفائی اور فلنگ۔",
+    badge: "Office & Home",
+  }
+];
+
+export const CURATED_IMAGE_PRESETS = {
+  logos: [
+    { name: "Default Droplet Crest (5-Drop Splash)", url: "" },
+    { name: "Pure Cyan Crystal Drop", url: "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=400&q=80" },
+    { name: "Blue Aqua Wave Shield", url: "https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=400&q=80" },
+    { name: "Alpine Spring Water Badge", url: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=400&q=80" },
+  ],
+  products: [
+    { name: "ZEYNO Diamond Bottle (Default)", url: "/src/assets/images/zeyno_bottle_1787208952464.jpg" },
+    { name: "ELORA Luxury Alkaline (Default)", url: "/src/assets/images/aloura_bottle_1787208965764.jpg" },
+    { name: "Artisanal Glass Water Bottle", url: "https://images.unsplash.com/photo-1559839914-17aae19cec71?auto=format&fit=crop&w=800&q=80" },
+    { name: "Refreshing Chilled Bottle & Drops", url: "https://images.unsplash.com/photo-1548839140-29a749e1bc4e?auto=format&fit=crop&w=800&q=80" },
+    { name: "Executive Conference Bottle", url: "https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=800&q=80" },
+    { name: "Eco Hydration Clean Bottle", url: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=800&q=80" },
+  ],
+  facilities: [
+    { name: "Peshawar Plant Cleanroom (Default)", url: "/src/assets/images/factory_facility_1787208979102.jpg" },
+    { name: "High-Speed Bottling Line", url: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=80" },
+    { name: "RO Membrane & Ozone Units", url: "https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=1000&q=80" },
+    { name: "PCRWR Water Quality Laboratory", url: "https://images.unsplash.com/photo-1582719471384-894fbb16e074?auto=format&fit=crop&w=1000&q=80" },
+    { name: "Pristine Mountain Aquifer", url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80" },
+  ],
+  branding: [
+    { name: "Personalized Restaurant Bottles", url: "https://images.unsplash.com/photo-1559839914-17aae19cec71?auto=format&fit=crop&w=1000&q=80" },
+    { name: "Corporate Executive Water Bottles", url: "https://images.unsplash.com/photo-1527061011665-3652c757a4d4?auto=format&fit=crop&w=1000&q=80" },
+    { name: "Fine Dining Banquet Glass Bottles", url: "https://images.unsplash.com/photo-1563227812-0ea4c22e6cc8?auto=format&fit=crop&w=1000&q=80" },
+  ],
+  fleet: [
+    { name: "Logistics Delivery Vans", url: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1000&q=80" },
+    { name: "Warehouse Dispatch Center", url: "https://images.unsplash.com/photo-1586528116493-a029325540fa?auto=format&fit=crop&w=1000&q=80" },
   ]
 };
 

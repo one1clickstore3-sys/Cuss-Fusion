@@ -14,6 +14,7 @@ import { CompanyProfileModal } from './components/CompanyProfileModal';
 import { CustomBrandingModal } from './components/CustomBrandingModal';
 import { ZeynoShowcaseModal } from './components/ZeynoShowcaseModal';
 import { EloraShowcaseModal } from './components/EloraShowcaseModal';
+import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
 import { Footer } from './components/Footer';
 
 // Production Firebase Commerce Modals
@@ -375,6 +376,9 @@ export default function App() {
         onClose={() => setIsEloraModalOpen(false)}
         language={language}
       />
+
+      {/* Floating WhatsApp Quick Action Button for Instant Sales & Support */}
+      <FloatingWhatsAppButton language={language} />
     </div>
   );
 }

@@ -193,3 +193,27 @@ export interface UserProfile {
   lastSyncedAt: string;
   waterGoalLiters: number;
 }
+
+export type GalleryCategory = 'all' | 'facility' | 'lab' | 'products' | 'branding' | 'fleet';
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  urduTitle: string;
+  category: 'facility' | 'lab' | 'products' | 'branding' | 'fleet';
+  url: string;
+  caption: string;
+  urduCaption: string;
+  badge?: string;
+  featured?: boolean;
+}
+
+export interface MediaState {
+  customLogoUrl: string | null;
+  logoMode: 'vector' | 'custom-image';
+  zeynoImage: string;
+  eloraImage: string;
+  factoryImage: string;
+  customBrandingImage: string;
+  galleryItems: GalleryItem[];
+}

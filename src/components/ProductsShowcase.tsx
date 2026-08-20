@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Language, ProductItem } from '../types';
 import { PRODUCTS_DATA } from '../data';
 import { useCart } from '../context/CartContext';
+import { useMedia } from '../context/MediaContext';
 import { 
   Droplet, 
   Sparkles, 
@@ -15,7 +16,8 @@ import {
   TrendingUp, 
   Clock, 
   Send, 
-  CheckCircle2 
+  CheckCircle2,
+  Camera
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -35,6 +37,7 @@ export const ProductsShowcase: React.FC<ProductsShowcaseProps> = ({
   onOpenCart,
 }) => {
   const { addItem } = useCart();
+  const { mediaState, openMediaModal } = useMedia();
   const isUrdu = language === 'ur';
   const [selectedZeynoSize, setSelectedZeynoSize] = useState<number>(3); // default 19L
   const [selectedEloraSize, setSelectedEloraSize] = useState<number>(0);
@@ -157,7 +160,7 @@ export const ProductsShowcase: React.FC<ProductsShowcaseProps> = ({
                   title="Click to view ZEYNO Bottle Details & Mineral Profile"
                 >
                   <img
-                    src={zeynoProduct.image}
+                    src={mediaState.zeynoImage || zeynoProduct.image}
                     alt="ZEYNO Natural Mineral Water"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
@@ -168,6 +171,17 @@ export const ProductsShowcase: React.FC<ProductsShowcaseProps> = ({
                       View Specs ↗
                     </span>
                   </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openMediaModal('zeyno');
+                    }}
+                    className="absolute top-2 right-2 p-1.5 rounded-lg bg-slate-900/90 text-sky-400 border border-slate-700 hover:bg-sky-500 hover:text-slate-950 transition-all opacity-0 group-hover/img:opacity-100 shadow-md cursor-pointer z-10"
+                    title="Change ZEYNO Bottle Photo"
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                  </button>
                   <div className="absolute bottom-2 left-2 bg-slate-900/90 text-white text-[10px] font-mono px-2 py-0.5 rounded backdrop-blur-xs border border-slate-800">
                     TDS: 142 mg/L
                   </div>
@@ -294,7 +308,7 @@ export const ProductsShowcase: React.FC<ProductsShowcaseProps> = ({
                   title="Click to view ELORA Arched Label & VIP Allocation"
                 >
                   <img
-                    src={eloraProduct.image}
+                    src={mediaState.eloraImage || eloraProduct.image}
                     alt="ELORA Luxury Alkaline Mineral Water"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
@@ -305,6 +319,17 @@ export const ProductsShowcase: React.FC<ProductsShowcaseProps> = ({
                       View VIP ↗
                     </span>
                   </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openMediaModal('elora');
+                    }}
+                    className="absolute top-2 right-2 p-1.5 rounded-lg bg-slate-900/90 text-yellow-400 border border-slate-700 hover:bg-yellow-500 hover:text-slate-950 transition-all opacity-0 group-hover/img:opacity-100 shadow-md cursor-pointer z-10"
+                    title="Change ELORA Bottle Photo"
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                  </button>
                   <div className="absolute bottom-2 left-2 bg-yellow-500 text-slate-950 text-[10px] font-bold px-2 py-0.5 rounded">
                     pH 8.8+ ALKALINE
                   </div>

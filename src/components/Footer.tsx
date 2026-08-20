@@ -2,6 +2,7 @@ import React from 'react';
 import { Language } from '../types';
 import { LogoBrand } from './LogoBrand';
 import { COMPANY_INFO } from '../data';
+import { useMedia } from '../context/MediaContext';
 import { 
   MapPin, 
   Phone, 
@@ -12,7 +13,9 @@ import {
   ExternalLink, 
   Heart,
   Droplets,
-  Clock
+  Clock,
+  Camera,
+  Sparkles
 } from 'lucide-react';
 
 interface FooterProps {
@@ -26,6 +29,7 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenShipmentTracker,
   onOpenSubscription,
 }) => {
+  const { openMediaModal } = useMedia();
   const isUrdu = language === 'ur';
 
   return (
@@ -64,14 +68,14 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Column 1: Brand Info & Reg Details */}
           <div className="lg:col-span-2 space-y-4">
             <div className="inline-block bg-slate-900/60 p-3 rounded-2xl border border-slate-800">
-              <LogoBrand size="sm" variant="horizontal" showRegNo={true} />
+              <LogoBrand size="sm" variant="horizontal" showRegNo={true} allowEdit={true} />
             </div>
 
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
               {isUrdu ? (
                 <span className="font-urdu leading-loose">
                   کَس فیوژن پرائیویٹ لمیٹڈ (رجسٹریشن نمبر: 0293431)۔ 
-                  خیبر پختونخوا کا جدید ترین منرل واٹر پلانٹ جو زینو (ZEYNO) اور عنقریب الورا (ALOURA) تیار کرتا ہے۔
+                  خیبر پختونخوا کا جدید ترین منرل واٹر پلانٹ جو زینو (ZEYNO) اور عنقریب ایلورا (ELORA) تیار کرتا ہے۔
                 </span>
               ) : (
                 <>
@@ -116,8 +120,8 @@ export const Footer: React.FC<FooterProps> = ({
                 </a>
               </li>
               <li>
-                <a href="#aloura-launch" className="hover:text-yellow-400 transition-colors flex items-center gap-1 font-semibold text-yellow-400">
-                  <span>ALOURA Luxury Alkaline</span>
+                <a href="#products-section" className="hover:text-yellow-400 transition-colors flex items-center gap-1 font-semibold text-yellow-400">
+                  <span>ELORA Luxury Alkaline</span>
                   <span className="text-[9px] bg-yellow-500/20 text-yellow-300 px-1.5 py-0.2 rounded">SOON</span>
                 </a>
               </li>
@@ -170,7 +174,15 @@ export const Footer: React.FC<FooterProps> = ({
           <p>
             © {new Date().getFullYear()} <strong className="text-slate-300">CUSS FUSION PVT LTD</strong> (Reg: 0293431). All rights reserved.
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              onClick={() => openMediaModal('logo')}
+              className="text-sky-400 hover:text-sky-300 font-semibold flex items-center gap-1 cursor-pointer"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>Photo & Logo Studio</span>
+            </button>
+            <span>•</span>
             <button onClick={onOpenSubscription} className="hover:text-slate-300 cursor-pointer">
               Manage Subscription
             </button>

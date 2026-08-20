@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Language } from '../types';
 import { PURIFICATION_STEPS, COMPANY_INFO } from '../data';
+import { useMedia } from '../context/MediaContext';
 import { 
   Building2, 
   Sparkles, 
@@ -12,7 +13,8 @@ import {
   Waves, 
   Flame, 
   CheckCircle,
-  FlaskConical
+  FlaskConical,
+  Camera
 } from 'lucide-react';
 
 interface FactoryStoryProps {
@@ -21,6 +23,7 @@ interface FactoryStoryProps {
 
 export const FactoryStory: React.FC<FactoryStoryProps> = ({ language }) => {
   const isUrdu = language === 'ur';
+  const { mediaState, openMediaModal } = useMedia();
   const [activeStep, setActiveStep] = useState<number>(0);
 
   return (
@@ -63,13 +66,13 @@ export const FactoryStory: React.FC<FactoryStoryProps> = ({ language }) => {
         </div>
 
         {/* Factory Visual Banner & Key Operational Metrics */}
-        <div className="relative rounded-[2rem] overflow-hidden mb-16 border border-slate-800 shadow-2xl bg-slate-950">
+        <div className="relative rounded-[2rem] overflow-hidden mb-16 border border-slate-800 shadow-2xl bg-slate-950 group">
           <div className="h-72 sm:h-96 w-full relative">
             <img
-              src="/src/assets/images/factory_facility_1787208979102.jpg"
+              src={mediaState.factoryImage || "/src/assets/images/factory_facility_1787208979102.jpg"}
               alt="CUSS FUSION Bottling Plant Peshawar"
               referrerPolicy="no-referrer"
-              className="w-full h-full object-cover opacity-70"
+              className="w-full h-full object-cover opacity-70 group-hover:scale-103 transition-transform duration-700"
               loading="lazy"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent" />
@@ -81,6 +84,17 @@ export const FactoryStory: React.FC<FactoryStoryProps> = ({ language }) => {
                 PSQCA CM/L-1842 Verified
               </span>
             </div>
+
+            {/* Quick Edit Photo Button */}
+            <button
+              type="button"
+              onClick={() => openMediaModal('factory')}
+              className="absolute top-4 right-4 sm:top-6 sm:right-6 px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-sky-600 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold flex items-center gap-1.5 backdrop-blur-md shadow-lg transition-all cursor-pointer z-10"
+              title="Change Plant / Cleanroom Photo"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>{isUrdu ? 'تصویر تبدیل کریں' : 'Change Facility Photo'}</span>
+            </button>
 
             <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 text-white">
