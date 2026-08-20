@@ -1,0 +1,6 @@
+{
+  "name": "CUSS FUSION - Mineral Waters & Hydration",
+  "description": "Production-ready Firebase e-commerce application for CUSS FUSION PVT LTD (Reg: 0293431), featuring ZEYNO Mineral Water, ELORA Luxury Hydration, turnkey custom branding, real-time cart, checkout, customer accounts, wholesale/marketer portals, and admin operations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
