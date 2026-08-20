@@ -2,6 +2,7 @@ import React from 'react';
 import { LogoBrand } from './LogoBrand';
 import { COMPANY_INFO } from '../data';
 import { Language } from '../types';
+import { getWhatsAppUrl, WHATSAPP_PHONE_DISPLAY } from '../lib/whatsapp';
 import { 
   X, 
   ShieldCheck, 
@@ -178,12 +179,12 @@ export const CompanyProfileModal: React.FC<CompanyProfileModalProps> = ({
         {/* Modal Footer */}
         <div className="p-4 bg-slate-900/60 border-t border-slate-800 flex items-center justify-between gap-3">
           <a
-            href={`https://wa.me/923009876543?text=Hello%20Cuss%20Fusion%20Pvt%20Ltd,%20I%20would%20like%20to%20inquire%20about%20your%20mineral%20water%20products%20and%20private%20labeling.`}
+            href={getWhatsAppUrl('Hello CUSS FUSION PVT LTD, I would like to inquire about your mineral water products and private labeling.')}
             target="_blank"
             rel="noopener noreferrer"
             className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors flex items-center gap-1.5"
           >
-            <span>Chat on WhatsApp</span>
+            <span>Chat on WhatsApp ({WHATSAPP_PHONE_DISPLAY})</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
 

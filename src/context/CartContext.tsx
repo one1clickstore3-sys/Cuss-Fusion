@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { CartItem, ProductItem } from '../types';
-import { useAuth } from './AuthContext';
 
 interface CartContextType {
   items: CartItem[];
@@ -25,7 +24,6 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 const CART_STORAGE_KEY = 'cuss_fusion_cart_items';
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isWholesaler } = useAuth();
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem(CART_STORAGE_KEY);
@@ -46,27 +44,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (e) {}
   }, [items]);
 
-  // Recalculate prices when user role shifts (e.g. wholesaler login)
-  useEffect(() => {
-    setItems((prevItems) =>
-      prevItems.map((item) => {
-        const applicablePrice = isWholesaler && item.wholesalePrice ? item.wholesalePrice : item.regularPrice;
-        return {
-          ...item,
-          price: applicablePrice,
-        };
-      })
-    );
-  }, [isWholesaler]);
-
   const addItem = (product: ProductItem, sizeIndex: number, quantity: number = 1) => {
     const pkg = product.packagingTypes[sizeIndex] || product.packagingTypes[0];
     const itemId = `${product.id}_${pkg.size.replace(/\s+/g, '')}`;
     const regularPrice = pkg.price;
     const wholesalePrice = pkg.wholesalePrice || Math.round(pkg.price * 0.75);
-    const applicablePrice = isWholesaler ? wholesalePrice : regularPrice;
-    const moq = isWholesaler ? (pkg.moq || 5) : 1;
-    const initialQty = Math.max(quantity, isWholesaler ? moq : 1);
 
     setItems((prevItems) => {
       const existing = prevItems.find((i) => i.id === itemId);
@@ -87,13 +69,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
             packagingSize: pkg.size,
             packName: pkg.pack,
             sku: pkg.sku || `${product.id.toUpperCase()}-${pkg.size.replace(/\s+/g, '')}`,
-            price: applicablePrice,
+            price: regularPrice,
             regularPrice,
             wholesalePrice,
-            quantity: initialQty,
+            quantity: Math.max(1, quantity),
             stock: pkg.stock || 200,
             image: product.image,
-            moq,
+            moq: 1,
           },
         ];
       }

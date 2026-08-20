@@ -91,7 +91,7 @@ export const CustomBrandingSection: React.FC<CustomBrandingSectionProps> = ({
   };
 
   const generateWhatsAppInquiryUrl = () => {
-    const text = encodeURIComponent(
+    const text = 
       `Hello Cuss Fusion Pvt Ltd (Reg No: 0293431)!\n\n` +
       `I want to inquire about your Custom Bottling & Private Labeling Services:\n` +
       `• Brand Name: ${customBrandName}\n` +
@@ -100,9 +100,8 @@ export const CustomBrandingSection: React.FC<CustomBrandingSectionProps> = ({
       `• Bottle Size: ${selectedBottleSize}\n` +
       `• Estimated Order: ${orderCartons} Cartons\n` +
       `• Label Color: ${labelTheme}\n\n` +
-      `Please provide formal quote & free digital mockup design!`
-    );
-    return `https://wa.me/923009876543?text=${text}`;
+      `Please provide formal quote & free digital mockup design!`;
+    return `https://wa.me/923029443537?text=${encodeURIComponent(text)}`;
   };
 
   const handleSendQuote = (e: React.FormEvent) => {

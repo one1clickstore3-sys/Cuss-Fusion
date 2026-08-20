@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
-import { useAuth } from '../context/AuthContext';
 import { Language } from '../types';
+import { WHATSAPP_PHONE_DISPLAY, generateCustomerOrderMessage, openWhatsApp } from '../lib/whatsapp';
 import { 
   X, 
   Trash2, 
@@ -10,10 +10,8 @@ import {
   ShoppingBag, 
   ArrowRight, 
   Tag, 
-  ShieldCheck, 
-  Truck,
-  Sparkles,
-  AlertCircle
+  MessageCircle,
+  Sparkles
 } from 'lucide-react';
 
 interface CartDrawerProps {
@@ -42,7 +40,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     shippingFee, 
     grandTotal 
   } = useCart();
-  const { isWholesaler } = useAuth();
   const isUrdu = language === 'ur';
 
   const [inputCoupon, setInputCoupon] = useState('');
@@ -62,6 +59,29 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     }
   };
 
+  const handleQuickWhatsAppOrder = () => {
+    if (items.length === 0) return;
+    const message = generateCustomerOrderMessage({
+      customerName: 'Direct WhatsApp Customer',
+      phone: '',
+      city: 'Peshawar',
+      address: 'Express Delivery in Peshawar',
+      items: items.map((i) => ({
+        name: i.productName,
+        size: i.packagingSize,
+        quantity: i.quantity,
+        price: i.price,
+      })),
+      subtotal,
+      discount,
+      shippingFee,
+      grandTotal,
+      paymentMethod: 'Cash on Delivery (COD)',
+      notes: 'Quick order directly from Cart.',
+    });
+    openWhatsApp(message);
+  };
+
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150">
       <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
@@ -78,11 +98,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </h3>
                 <span className="text-xs text-slate-400">
                   {itemCount} {itemCount === 1 ? 'item' : 'items'}
-                  {isWholesaler && (
-                    <span className="ml-2 text-[10px] bg-yellow-500/20 text-yellow-300 font-bold px-1.5 py-0.5 rounded">
-                      Wholesale Tier
-                    </span>
-                  )}
                 </span>
               </div>
             </div>
@@ -163,9 +178,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         <span className="text-xs font-bold font-mono text-white">
                           Rs. {item.price * item.quantity}
                         </span>
-                        {isWholesaler && (
-                          <span className="block text-[9px] text-yellow-400 font-medium">Wholesale</span>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -174,7 +186,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             )}
           </div>
 
-          {/* Footer with Calculations and Checkout */}
+          {/* Footer with Calculations and WhatsApp Direct Action */}
           {items.length > 0 && (
             <div className="p-6 border-t border-slate-800 bg-slate-950/60 space-y-4">
               {/* Promo Code Input */}
@@ -236,19 +248,31 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
               </div>
 
-              {/* Checkout Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onProceedToCheckout();
-                }}
-                className="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-sky-900/40 transition-all cursor-pointer"
-                id="cart-proceed-checkout-btn"
-              >
-                <span>{isUrdu ? 'آرڈر مکمل کریں (Checkout)' : 'Proceed to Checkout'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+              {/* Action Buttons: Fast Checkout & 1-Click WhatsApp Order */}
+              <div className="space-y-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onProceedToCheckout();
+                  }}
+                  className="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-sky-900/40 transition-all cursor-pointer"
+                  id="cart-proceed-checkout-btn"
+                >
+                  <span>{isUrdu ? 'آرڈر کی تفصیلات درج کریں (Checkout)' : 'Proceed to Checkout Details'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleQuickWhatsAppOrder}
+                  className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-950/40 transition-all cursor-pointer"
+                  id="cart-quick-whatsapp-order-btn"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>{isUrdu ? `واٹس ایپ پر فوری بھیجیں (${WHATSAPP_PHONE_DISPLAY})` : `Order directly on WhatsApp (${WHATSAPP_PHONE_DISPLAY})`}</span>
+                </button>
+              </div>
             </div>
           )}
         </div>

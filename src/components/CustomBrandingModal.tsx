@@ -1,18 +1,19 @@
 import React, { useState } from 'react';
-import { CUSTOM_BRANDING_DATA, COMPANY_INFO } from '../data';
 import { Language } from '../types';
+import { 
+  WHATSAPP_PHONE_DISPLAY, 
+  generatePrivateLabelInquiryMessage, 
+  openWhatsApp 
+} from '../lib/whatsapp';
 import { 
   X, 
   Sparkles, 
-  Send, 
   CheckCircle2, 
+  MessageCircle,
   Building2, 
   Phone, 
-  Mail, 
-  Package, 
-  Calendar, 
   MapPin, 
-  FileCheck 
+  Layers 
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -35,40 +36,43 @@ export const CustomBrandingModal: React.FC<CustomBrandingModalProps> = ({
   const [phone, setPhone] = useState('');
   const [city, setCity] = useState('Peshawar');
   const [businessType, setBusinessType] = useState('Restaurant / Cafe');
-  const [bottleSize, setBottleSize] = useState('500ml');
-  const [quantity, setQuantity] = useState('50 Cartons');
+  const [bottleSize, setBottleSize] = useState('500ml Standard Dining');
+  const [capColor, setCapColor] = useState('Classic Sky Blue');
+  const [labelType, setLabelType] = useState('Waterproof Metallic Foil');
+  const [quantity, setQuantity] = useState('50 Cartons (Popular)');
   const [notes, setNotes] = useState('');
-  const [needSamples, setNeedSamples] = useState(true);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitted(true);
+
+    if (!businessName.trim() || !contactPerson.trim() || !phone.trim()) {
+      alert('Please fill in your business name, contact person, and WhatsApp number.');
+      return;
+    }
+
     try {
       confetti({
-        particleCount: 80,
+        particleCount: 70,
         spread: 80,
         origin: { y: 0.6 },
       });
     } catch {}
 
-    const text = encodeURIComponent(
-      `Hello Cuss Fusion Pvt Ltd!\n` +
-      `New Private Label Branding Request:\n` +
-      `• Business Name: ${businessName}\n` +
-      `• Contact Person: ${contactPerson}\n` +
-      `• Phone: ${phone}\n` +
-      `• City: ${city}\n` +
-      `• Category: ${businessType}\n` +
-      `• Preferred Bottle: ${bottleSize}\n` +
-      `• Order Volume: ${quantity}\n` +
-      `• Request Sample Box: ${needSamples ? 'Yes, please' : 'No'}\n` +
-      `• Instructions: ${notes || 'None'}`
-    );
+    const waMessage = generatePrivateLabelInquiryMessage({
+      brandName: businessName.trim(),
+      contactPerson: contactPerson.trim(),
+      phone: phone.trim(),
+      bottleSize,
+      capColor,
+      labelType,
+      monthlyVolume: quantity,
+      deliveryCity: city.trim(),
+      notes: `Sector: ${businessType}.\n${notes ? `Notes: ${notes.trim()}` : ''}`,
+    });
 
-    setTimeout(() => {
-      window.open(`https://wa.me/923009876543?text=${text}`, '_blank');
-    }, 1000);
+    openWhatsApp(waMessage);
+    setIsSubmitted(true);
   };
 
   return (
@@ -89,7 +93,9 @@ export const CustomBrandingModal: React.FC<CustomBrandingModalProps> = ({
                 {isUrdu ? 'کسٹم برانڈنگ اور پرائیویٹ لیبل انکوائری' : 'Custom Branding & Private Label Request'}
               </h3>
               <p className="text-xs text-slate-400">
-                {isUrdu ? 'مفت سیمپل باکس اور ڈیجیٹل لیبل ڈیزائن حاصل کریں' : 'Request Free Sample Kit & Digital Mockups'}
+                {isUrdu 
+                  ? `ہم آپ کا برانڈ بوتل بند کرتے ہیں • رابطہ: ${WHATSAPP_PHONE_DISPLAY}` 
+                  : `Turnkey bottle blowing, custom foil labeling & filling via WhatsApp (${WHATSAPP_PHONE_DISPLAY})`}
               </p>
             </div>
           </div>
@@ -110,39 +116,48 @@ export const CustomBrandingModal: React.FC<CustomBrandingModalProps> = ({
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <h4 className="text-2xl font-bold text-white font-display">
-                {isUrdu ? 'درخواست کامیابی سے موصول ہوئی!' : 'Inquiry Sent Successfully!'}
+                {isUrdu ? 'درخواست واٹس ایپ پر ارسال ہو گئی!' : 'Branding Request Opened in WhatsApp!'}
               </h4>
               <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
                 {isUrdu 
-                  ? 'ہمارا برانڈنگ کنسلٹنٹ آپ کو واٹس ایپ پر 30 منٹ کے اندر 3D ماک اپ اور قیمت کا شیڈول فراہم کرے گا۔'
-                  : 'Thank you! Our branding team at CUSS FUSION PVT LTD will review your requirements and share high-res 3D mockups and wholesale contract rates via WhatsApp.'}
+                  ? `براہ کرم واٹس ایپ پر Send کا بٹن دبائیں تاکہ ہمارے پرائیویٹ لیبل کنسلٹنٹ کو آپ کا آرڈر موصول ہو۔` 
+                  : `Please tap Send on WhatsApp to deliver your private label specs directly to our Hayatabad factory manager.`}
               </p>
               <div className="p-4 bg-slate-900/60 rounded-2xl border border-slate-800 max-w-md mx-auto text-left text-xs space-y-1 text-slate-300">
-                <p><strong>Business:</strong> {businessName || 'Your Company'}</p>
-                <p><strong>Package:</strong> {bottleSize} ({quantity})</p>
-                <p><strong>Status:</strong> Route to Plant Manager (Hayatabad)</p>
+                <p><strong>Brand / Business:</strong> {businessName || 'Your Company'}</p>
+                <p><strong>Bottle Size:</strong> {bottleSize}</p>
+                <p><strong>Cap & Label:</strong> {capColor} / {labelType}</p>
+                <p><strong>Target Volume:</strong> {quantity}</p>
               </div>
-              <button
-                onClick={onClose}
-                className="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs cursor-pointer"
-              >
-                Done
-              </button>
+              <div className="flex justify-center gap-3 pt-2">
+                <button
+                  onClick={() => setIsSubmitted(false)}
+                  className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs cursor-pointer"
+                >
+                  Edit Details
+                </button>
+                <button
+                  onClick={onClose}
+                  className="px-6 py-2.5 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-bold text-xs cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                    Business / Event Name *
+                    Brand / Business Name *
                   </label>
                   <input
                     type="text"
                     required
                     value={businessName}
                     onChange={(e) => setBusinessName(e.target.value)}
-                    placeholder="e.g. Shinwari Palace / Marquee"
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+                    placeholder="e.g. Shinwari Palace / Grand Marquee"
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder:text-slate-500 focus:border-yellow-400 focus:outline-none"
                   />
                 </div>
 
@@ -156,7 +171,7 @@ export const CustomBrandingModal: React.FC<CustomBrandingModalProps> = ({
                     value={contactPerson}
                     onChange={(e) => setContactPerson(e.target.value)}
                     placeholder="e.g. Asfandyar Khan"
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder:text-slate-500 focus:border-yellow-400 focus:outline-none"
                   />
                 </div>
               </div>
@@ -171,8 +186,8 @@ export const CustomBrandingModal: React.FC<CustomBrandingModalProps> = ({
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="03XX-XXXXXXX"
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+                    placeholder="0302 9443537"
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder:text-slate-500 focus:border-yellow-400 focus:outline-none font-mono"
                   />
                 </div>
 
@@ -185,7 +200,7 @@ export const CustomBrandingModal: React.FC<CustomBrandingModalProps> = ({
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="Peshawar, Mardan, Swat, Islamabad..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder:text-slate-500 focus:border-yellow-400 focus:outline-none"
                   />
                 </div>
               </div>
@@ -198,7 +213,7 @@ export const CustomBrandingModal: React.FC<CustomBrandingModalProps> = ({
                   <select
                     value={businessType}
                     onChange={(e) => setBusinessType(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:border-sky-400 focus:outline-none cursor-pointer"
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:border-yellow-400 focus:outline-none cursor-pointer"
                   >
                     <option>Restaurant / Cafe</option>
                     <option>Wedding Hall / Marquee</option>
@@ -207,7 +222,7 @@ export const CustomBrandingModal: React.FC<CustomBrandingModalProps> = ({
                     <option>Hospital / Medical Center</option>
                     <option>Gym / Fitness Center</option>
                     <option>Educational Institute</option>
-                    <option>Other Event</option>
+                    <option>Other Custom Venture</option>
                   </select>
                 </div>
 
@@ -218,7 +233,7 @@ export const CustomBrandingModal: React.FC<CustomBrandingModalProps> = ({
                   <select
                     value={bottleSize}
                     onChange={(e) => setBottleSize(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:border-sky-400 focus:outline-none cursor-pointer"
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:border-yellow-400 focus:outline-none cursor-pointer"
                   >
                     <option>330ml Mini Executive</option>
                     <option>500ml Standard Dining</option>
@@ -235,7 +250,7 @@ export const CustomBrandingModal: React.FC<CustomBrandingModalProps> = ({
                   <select
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:border-sky-400 focus:outline-none cursor-pointer"
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:border-yellow-400 focus:outline-none cursor-pointer"
                   >
                     <option>25 Cartons (Trial batch)</option>
                     <option>50 Cartons (Popular)</option>
@@ -245,38 +260,62 @@ export const CustomBrandingModal: React.FC<CustomBrandingModalProps> = ({
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    Custom Cap Color
+                  </label>
+                  <select
+                    value={capColor}
+                    onChange={(e) => setCapColor(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:border-yellow-400 focus:outline-none"
+                  >
+                    <option>Classic Sky Blue</option>
+                    <option>Premium Matte Black</option>
+                    <option>Luxury Metallic Gold</option>
+                    <option>Royal Navy Blue</option>
+                    <option>Crystal Clear White</option>
+                    <option>Emerald Green</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                    Label Finish / Material
+                  </label>
+                  <select
+                    value={labelType}
+                    onChange={(e) => setLabelType(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:border-yellow-400 focus:outline-none"
+                  >
+                    <option>Waterproof Metallic Foil</option>
+                    <option>High Gloss BOPP Film</option>
+                    <option>Matte Soft-Touch Velvet</option>
+                    <option>Transparent Ultra-Clear Label</option>
+                  </select>
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                  Special Design Notes / Branding Ideas
+                  Design Notes / Specific Requirements
                 </label>
                 <textarea
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="e.g. Need gold foil border on dark blue label. Please send physical bottle samples to Hayatabad..."
-                  className="w-full px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none resize-none"
+                  placeholder="Tell us if you have existing logo vectors or need our design department to create custom artwork..."
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder:text-slate-500 focus:border-yellow-400 focus:outline-none"
                 />
-              </div>
-
-              <div className="flex items-center gap-2 p-3 bg-slate-900/60 rounded-xl border border-slate-800">
-                <input
-                  type="checkbox"
-                  id="sample-check"
-                  checked={needSamples}
-                  onChange={(e) => setNeedSamples(e.target.checked)}
-                  className="w-4 h-4 rounded text-sky-500 accent-sky-500 cursor-pointer"
-                />
-                <label htmlFor="sample-check" className="text-xs text-slate-300 cursor-pointer font-medium">
-                  Send a free Physical Sample Box with our brand label mockup directly to my address.
-                </label>
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-sm shadow-xl shadow-sky-950/50 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full py-3.5 rounded-2xl bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-yellow-900/30 transition-all cursor-pointer"
+                id="branding-submit-whatsapp-btn"
               >
-                <Send className="w-4 h-4" />
-                <span>Submit Private Label Request & Open WhatsApp</span>
+                <MessageCircle className="w-4 h-4" />
+                <span>Submit Private Label Details to WhatsApp ({WHATSAPP_PHONE_DISPLAY})</span>
               </button>
             </form>
           )}

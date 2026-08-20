@@ -2,6 +2,11 @@ import React, { useState } from 'react';
 import { Language, SubscriptionPlan } from '../types';
 import { INITIAL_SUBSCRIPTIONS, PESHAWAR_AREAS } from '../data';
 import { 
+  WHATSAPP_PHONE_DISPLAY, 
+  generateSubscriptionInquiryMessage, 
+  openWhatsApp 
+} from '../lib/whatsapp';
+import { 
   CalendarCheck, 
   Sparkles, 
   Check, 
@@ -14,7 +19,8 @@ import {
   PlusCircle, 
   CheckCircle2, 
   Calendar,
-  AlertCircle
+  AlertCircle,
+  MessageCircle
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -52,13 +58,23 @@ export const SubscriptionTracker: React.FC<SubscriptionTrackerProps> = ({
     );
   };
 
+  const handleWhatsAppBooking = () => {
+    const waMessage = generateSubscriptionInquiryMessage({
+      planName: activePlan.title,
+      price: activePlan.monthlyPrice,
+      bottlesPerMonth: `${activePlan.quantityPerDelivery} x ${activePlan.bottleType}`,
+      preferredArea: selectedArea,
+    });
+    openWhatsApp(waMessage);
+  };
+
   const handleSaveSubscription = () => {
     setIsSubscribed(true);
     setIsPaused(false);
     setSubscriptionSuccessMessage(
       isUrdu 
-        ? 'آپ کا ماہانہ منرل واٹر ڈلیوری پلان کامیابی سے ایکٹیویٹ ہو گیا ہے!' 
-        : 'Your Cuss Fusion Monthly Delivery Plan has been updated & synced to cloud!'
+        ? `آپ کا ماہانہ ڈلیوری پلان محفوظ ہو گیا ہے۔ براہ کرم واٹس ایپ (${WHATSAPP_PHONE_DISPLAY}) پر شیڈول کنفرم کریں۔` 
+        : `Your delivery schedule is active. Connect with WhatsApp dispatch (${WHATSAPP_PHONE_DISPLAY}) to set time slot.`
     );
     try {
       confetti({
@@ -77,7 +93,7 @@ export const SubscriptionTracker: React.FC<SubscriptionTrackerProps> = ({
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-sky-500/10 text-sky-400 border border-sky-500/20 mb-3">
             <CalendarCheck className="w-3.5 h-3.5" />
-            <span>{isUrdu ? 'ماہانہ ڈلیوری اور سبسکرپشن ٹریکر' : 'Smart Monthly Hydration Subscription'}</span>
+            <span>{isUrdu ? 'ماہانہ ڈلیوری اور سبسکرپشن سروس' : 'Smart Monthly Hydration Subscription'}</span>
           </div>
 
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white font-display">
@@ -87,7 +103,7 @@ export const SubscriptionTracker: React.FC<SubscriptionTrackerProps> = ({
               </span>
             ) : (
               <>
-                Never Run Out of Pure Water in Peshawar
+                Never Run Out of Pure Mineral Water in Peshawar
               </>
             )}
           </h2>
@@ -96,12 +112,12 @@ export const SubscriptionTracker: React.FC<SubscriptionTrackerProps> = ({
             {isUrdu ? (
               <span className="font-urdu leading-loose">
                 ہر ہفتے یا مہینے تازہ ترین زینو منرل واٹر حاصل کریں، ڈلیوری کی تاریخیں تبدیل کریں، 
-                یا چھٹیوں کے دوران ایک کلک سے سروس روکیں۔
+                یا واٹس ایپ پر آرڈر بک کریں۔
               </span>
             ) : (
               <>
                 Seamless automatic replenishment straight from our Hayatabad factory. 
-                Pause anytime, modify bottle count, or track scheduled van drops with real-time notifications.
+                Order directly on WhatsApp ({WHATSAPP_PHONE_DISPLAY}) or customize scheduled van drops.
               </>
             )}
           </p>
@@ -193,40 +209,27 @@ export const SubscriptionTracker: React.FC<SubscriptionTrackerProps> = ({
               </div>
             </div>
 
-            {/* Delivery Frequency & Pause Switcher */}
-            <div className="bg-slate-900/40 rounded-[2rem] p-6 border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 backdrop-blur-sm">
-              <div>
-                <h5 className="text-xs font-bold text-white uppercase tracking-wider">
-                  Subscription Status
+            {/* WhatsApp Direct Subscription CTA */}
+            <div className="bg-gradient-to-r from-emerald-950/40 via-slate-900 to-emerald-950/40 rounded-[2rem] p-6 border border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h5 className="text-sm font-bold text-white flex items-center gap-2">
+                  <MessageCircle className="w-4 h-4 text-emerald-400" />
+                  <span>Order Plan Directly on WhatsApp</span>
                 </h5>
-                <p className="text-xs text-slate-400">
-                  {isPaused ? 'Currently Paused (No charges)' : 'Active • Recurring Doorstep Delivery'}
+                <p className="text-xs text-slate-300">
+                  Instant subscription activation with custom schedule on <strong>{WHATSAPP_PHONE_DISPLAY}</strong>
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 w-full sm:w-auto">
-                <button
-                  type="button"
-                  onClick={() => setIsPaused(!isPaused)}
-                  className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer border ${
-                    isPaused
-                      ? 'bg-emerald-950/80 text-emerald-300 border-emerald-700'
-                      : 'bg-yellow-500/10 text-yellow-300 border-yellow-500/30'
-                  }`}
-                >
-                  {isPaused ? <PlayCircle className="w-3.5 h-3.5" /> : <PauseCircle className="w-3.5 h-3.5" />}
-                  <span>{isPaused ? 'Resume Plan' : 'Pause Temporarily'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleSaveSubscription}
-                  className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition-colors cursor-pointer shadow-sm"
-                  id="save-subscription-btn"
-                >
-                  {isUrdu ? 'ترمیم محفوظ کریں' : 'Save & Sync Plan'}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleWhatsAppBooking}
+                className="w-full sm:w-auto px-6 py-3 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-950"
+                id="subscribe-whatsapp-cta-btn"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Confirm Plan on WhatsApp</span>
+              </button>
             </div>
           </div>
 

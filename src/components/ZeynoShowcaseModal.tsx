@@ -55,7 +55,7 @@ export const ZeynoShowcaseModal: React.FC<ZeynoShowcaseModalProps> = ({
     } catch {}
 
     const text = encodeURIComponent(
-      `Hello Cuss Fusion Pvt Ltd!\n` +
+      `Hello CUSS FUSION PVT LTD!\n` +
       `I want to order ZEYNO Pure Mineral Water:\n` +
       `• Pack: ${packDetails[selectedPack].name}\n` +
       `• Quantity: ${orderQuantity} Units\n` +
@@ -64,7 +64,7 @@ export const ZeynoShowcaseModal: React.FC<ZeynoShowcaseModalProps> = ({
     );
 
     setTimeout(() => {
-      window.open(`https://wa.me/923009876543?text=${text}`, '_blank');
+      window.open(`https://wa.me/923029443537?text=${text}`, '_blank');
     }, 900);
   };
 

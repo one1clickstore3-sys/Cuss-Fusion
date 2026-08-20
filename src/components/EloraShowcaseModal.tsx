@@ -50,18 +50,17 @@ export const EloraShowcaseModal: React.FC<EloraShowcaseModalProps> = ({
       });
     } catch {}
 
-    const text = encodeURIComponent(
+    const text = 
       `Hello Cuss Fusion Pvt Ltd!\n` +
       `I want to pre-reserve ELORA Luxury Mineral Water (Launch Priority):\n` +
       `• Name: ${name}\n` +
       `• Phone: ${phone}\n` +
       `• City: ${city}\n` +
       `• Reserved Tier: ${allocation}\n` +
-      `Please register me for VIP Inaugural Batch #01 allocation!`
-    );
+      `Please register me for VIP Inaugural Batch #01 allocation!`;
 
     setTimeout(() => {
-      window.open(`https://wa.me/923009876543?text=${text}`, '_blank');
+      window.open(`https://wa.me/923029443537?text=${encodeURIComponent(text)}`, '_blank');
     }, 1000);
   };
 

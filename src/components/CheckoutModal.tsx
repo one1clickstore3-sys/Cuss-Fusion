@@ -1,23 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
-import { useAuth } from '../context/AuthContext';
-import { placeOrder } from '../services/ordersService';
-import { getStoredUTM } from '../lib/utm';
 import { PESHAWAR_AREAS } from '../data';
 import { FirestoreOrder, Language, PaymentMethod } from '../types';
 import { 
+  WHATSAPP_PHONE_DISPLAY, 
+  generateCustomerOrderMessage, 
+  openWhatsApp 
+} from '../lib/whatsapp';
+import { 
   X, 
-  CheckCircle2, 
-  AlertCircle, 
   MapPin, 
   Phone, 
   Mail, 
   User, 
   CreditCard, 
   Truck, 
-  ShieldCheck, 
-  ArrowRight,
-  Sparkles
+  MessageCircle,
+  Sparkles,
+  FileText
 } from 'lucide-react';
 
 interface CheckoutModalProps {
@@ -25,7 +25,6 @@ interface CheckoutModalProps {
   onClose: () => void;
   language: Language;
   onOrderSuccess: (order: FirestoreOrder) => void;
-  onOpenAuth: () => void;
 }
 
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
@@ -33,10 +32,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   onClose,
   language,
   onOrderSuccess,
-  onOpenAuth,
 }) => {
   const { items, subtotal, discount, shippingFee, grandTotal, clearCart } = useCart();
-  const { user, profile, isWholesaler } = useAuth();
   const isUrdu = language === 'ur';
 
   const [customerName, setCustomerName] = useState('');
@@ -46,24 +43,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [customerAddress, setCustomerAddress] = useState('');
   const [selectedArea, setSelectedArea] = useState(PESHAWAR_AREAS[0]);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
+  const [orderNotes, setOrderNotes] = useState('');
 
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Auto-populate from user profile if logged in
-  useEffect(() => {
-    if (profile) {
-      if (profile.fullName) setCustomerName(profile.fullName);
-      if (profile.email) setCustomerEmail(profile.email);
-      if (profile.phone) setCustomerPhone(profile.phone);
-      if (profile.city) setCustomerCity(profile.city);
-      if (profile.address) setCustomerAddress(profile.address);
-    }
-  }, [profile]);
 
   if (!isOpen) return null;
 
-  const handlePlaceOrder = async (e: React.FormEvent) => {
+  const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -77,53 +63,73 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       return;
     }
 
-    setLoading(true);
+    const fullDeliveryAddress = `${customerAddress.trim()}, ${selectedArea}, ${customerCity.trim()}`;
+    const orderNumber = `CF-${Math.floor(10000 + Math.random() * 90000)}`;
 
-    try {
-      const utmData = getStoredUTM();
-      const fullDeliveryAddress = `${customerAddress.trim()}, ${selectedArea}, ${customerCity.trim()}`;
+    const orderRecord: FirestoreOrder = {
+      orderId: `ord_${Date.now()}`,
+      orderNumber,
+      customerId: 'customer',
+      customerName: customerName.trim(),
+      customerEmail: customerEmail.trim() || 'customer@cussfusion.com',
+      customerPhone: customerPhone.trim(),
+      customerCity: customerCity.trim(),
+      customerAddress: fullDeliveryAddress,
+      items: items.map((i) => ({
+        productId: i.productId,
+        productName: i.productName,
+        packagingSize: i.packagingSize,
+        packName: i.packName,
+        sku: i.sku,
+        quantity: i.quantity,
+        unitPrice: i.price,
+        subtotal: i.price * i.quantity,
+      })),
+      subtotal,
+      discount,
+      shippingFee,
+      total: grandTotal,
+      paymentMethod,
+      paymentStatus: 'pending',
+      orderStatus: 'confirmed',
+      internalNotes: orderNotes.trim() || 'Order submitted via WhatsApp direct channel.',
+      source: 'web_direct',
+      utmSource: 'direct',
+      utmMedium: 'organic',
+      utmCampaign: 'peshawar_express',
+      utmContent: 'checkout_modal',
+      referrer: 'direct',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
 
-      // Call Firestore Order Placement service
-      const createdOrder = await placeOrder({
-        customerId: user ? user.uid : 'guest',
-        customerName: customerName.trim(),
-        customerEmail: customerEmail.trim() || 'guest@cussfusion.com',
-        customerPhone: customerPhone.trim(),
-        customerCity: customerCity.trim(),
-        customerAddress: fullDeliveryAddress,
-        items: items.map((i) => ({
-          productId: i.productId,
-          productName: i.productName,
-          packagingSize: i.packagingSize,
-          packName: i.packName,
-          quantity: i.quantity,
-          sku: i.sku,
-        })),
-        shippingFee,
-        discount,
-        paymentMethod,
-        isWholesaler,
-        source: utmData.utm_source,
-        utmSource: utmData.utm_source,
-        utmMedium: utmData.utm_medium,
-        utmCampaign: utmData.utm_campaign,
-        utmContent: utmData.utm_content,
-        utmTerm: utmData.utm_term,
-        referrer: utmData.referrer,
-        landingPage: utmData.landingPage,
-        referralCode: utmData.referralCode,
-      });
+    // Format WhatsApp message
+    const waMessage = generateCustomerOrderMessage({
+      customerName: customerName.trim(),
+      phone: customerPhone.trim(),
+      city: customerCity.trim(),
+      address: fullDeliveryAddress,
+      items: items.map((i) => ({
+        name: i.productName,
+        size: i.packagingSize,
+        quantity: i.quantity,
+        price: i.price,
+      })),
+      subtotal,
+      discount,
+      shippingFee,
+      grandTotal,
+      paymentMethod: paymentMethod.toUpperCase(),
+      notes: orderNotes.trim() || undefined,
+    });
 
-      // Clear Cart on successful permanent write
-      clearCart();
-      onClose();
-      onOrderSuccess(createdOrder);
-    } catch (err: any) {
-      console.error('Checkout error:', err);
-      setError(err.message || 'Failed to place order in database. Please check your internet connection and try again.');
-    } finally {
-      setLoading(false);
-    }
+    // Open WhatsApp
+    openWhatsApp(waMessage);
+
+    // Clear cart and show order confirmation
+    clearCart();
+    onClose();
+    onOrderSuccess(orderRecord);
   };
 
   return (
@@ -139,43 +145,35 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
         {/* Modal Header */}
         <div className="flex items-center gap-3 mb-6 border-b border-slate-800 pb-4">
-          <div className="w-10 h-10 rounded-2xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400">
-            <Truck className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <MessageCircle className="w-5 h-5" />
           </div>
           <div>
             <h3 className="text-xl font-bold font-display">
-              {isUrdu ? 'آرڈر چیک آؤٹ اور ڈلیوری تفصیلات' : 'Secure Hydration Checkout'}
+              {isUrdu ? 'آرڈر چیک آؤٹ بذریعہ واٹس ایپ' : 'Order via Official WhatsApp'}
             </h3>
             <p className="text-xs text-slate-400">
-              {isUrdu ? 'پشاور ڈلیوری وین کے ذریعے محفوظ ترسیل' : 'Direct Dispatch from Cuss Fusion Hayatabad Factory'}
+              {isUrdu 
+                ? `براہ راست تصدیق: ${WHATSAPP_PHONE_DISPLAY} • پشاور ایکسپریس ڈلیوری` 
+                : `Instant dispatch & dispatch confirmation to WhatsApp (${WHATSAPP_PHONE_DISPLAY})`}
             </p>
           </div>
         </div>
 
-        {/* User Status Bar */}
-        {!user && (
-          <div className="mb-5 p-3 rounded-2xl bg-sky-950/40 border border-sky-500/30 flex items-center justify-between gap-3 text-xs">
-            <span className="text-sky-200">
-              {isUrdu ? 'پہلے سے لاگ ان کریں تاکہ آرڈر محفوظ رہے؟' : 'Have an account? Sign in to save orders to your dashboard.'}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenAuth();
-              }}
-              className="px-3 py-1 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shrink-0 cursor-pointer"
-            >
-              Sign In
-            </button>
-          </div>
-        )}
+        {/* WhatsApp Notification Banner */}
+        <div className="mb-5 p-3 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 flex items-center gap-3 text-xs text-emerald-200">
+          <MessageCircle className="w-5 h-5 text-emerald-400 shrink-0" />
+          <span>
+            {isUrdu
+              ? `آپ کا آرڈر فوری طور پر ہمارے آفیشل واٹس ایپ ہیلپ لائن (${WHATSAPP_PHONE_DISPLAY}) پر فارورڈ کیا جائے گا۔`
+              : `Your order details will be automatically structured and forwarded to CUSS FUSION dispatch on WhatsApp (${WHATSAPP_PHONE_DISPLAY}).`}
+          </span>
+        </div>
 
         {/* Error Alert Banner */}
         {error && (
-          <div className="mb-5 p-3 bg-red-950/80 border border-red-500/50 rounded-xl flex items-center gap-2.5 text-xs text-red-200">
-            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-            <span>{error}</span>
+          <div className="mb-5 p-3 bg-red-950/80 border border-red-500/50 rounded-xl text-xs text-red-200">
+            {error}
           </div>
         )}
 
@@ -184,7 +182,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
               <User className="w-3.5 h-3.5 text-sky-400" />
-              <span>{isUrdu ? '1. رابطے کی معلومات:' : '1. Recipient Contact Information'}</span>
+              <span>{isUrdu ? '1. کسٹمر کی معلومات:' : '1. Customer Information'}</span>
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -207,7 +205,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
               <div>
                 <label className="block text-[11px] font-medium text-slate-400 mb-1">
-                  {isUrdu ? 'موبائل نمبر (واٹس ایپ):' : 'Phone Number (WhatsApp) *'}
+                  {isUrdu ? 'موبائل / واٹس ایپ نمبر:' : 'WhatsApp / Phone Number *'}
                 </label>
                 <div className="relative">
                   <Phone className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
@@ -216,7 +214,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     required
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    placeholder="0300 1234567"
+                    placeholder="0302 9443537"
                     className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-sky-500 font-mono"
                   />
                 </div>
@@ -224,7 +222,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
               <div className="sm:col-span-2">
                 <label className="block text-[11px] font-medium text-slate-400 mb-1">
-                  {isUrdu ? 'ای میل ایڈریس:' : 'Email Address (for order tracking & receipt)'}
+                  {isUrdu ? 'ای میل ایڈریس (اختیاری):' : 'Email Address (Optional)'}
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
@@ -277,14 +275,27 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
               <div className="sm:col-span-2">
                 <label className="block text-[11px] font-medium text-slate-400 mb-1">
-                  {isUrdu ? 'مکمل پتہ (گھر / آفس / پلازہ نمبر):' : 'Street Address / Building / House # *'}
+                  {isUrdu ? 'مکمل پتہ (گھر / دکان / آفس / پلازہ نمبر):' : 'Street Address / Building / House # *'}
                 </label>
                 <input
                   type="text"
                   required
                   value={customerAddress}
                   onChange={(e) => setCustomerAddress(e.target.value)}
-                  placeholder="House #12, Street 4, Sector G-3"
+                  placeholder="House #12, Street 4, Phase 2 Hayatabad"
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-sky-500"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-[11px] font-medium text-slate-400 mb-1">
+                  {isUrdu ? 'خاص ہدایات (نوٹ):' : 'Special Delivery Instructions / Notes'}
+                </label>
+                <input
+                  type="text"
+                  value={orderNotes}
+                  onChange={(e) => setOrderNotes(e.target.value)}
+                  placeholder="e.g. Call upon arrival, deliver on 2nd floor, etc."
                   className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-sky-500"
                 />
               </div>
@@ -302,8 +313,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               {[
                 { id: 'cod', label: 'Cash on Delivery', icon: '💵', desc: 'Pay when driver delivers' },
                 { id: 'bank_transfer', label: 'Bank Transfer', icon: '🏦', desc: 'Meezan / HBL / BOK' },
-                { id: 'easypaisa', label: 'EasyPaisa', icon: '📱', desc: '0300-9876543' },
-                { id: 'jazzcash', label: 'JazzCash', icon: '⚡', desc: '0300-9876543' },
+                { id: 'easypaisa', label: 'EasyPaisa', icon: '📱', desc: '0302-9443537' },
+                { id: 'jazzcash', label: 'JazzCash', icon: '⚡', desc: '0302-9443537' },
               ].map((m) => (
                 <button
                   type="button"
@@ -311,7 +322,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   onClick={() => setPaymentMethod(m.id as PaymentMethod)}
                   className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
                     paymentMethod === m.id
-                      ? 'border-sky-500 bg-sky-500/10 text-white shadow-sm'
+                      ? 'border-emerald-500 bg-emerald-500/10 text-white shadow-sm'
                       : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700'
                   }`}
                 >
@@ -354,29 +365,23 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
               <div className="pt-1 flex justify-between text-sm font-bold text-white">
                 <span>Total Due:</span>
-                <span className="font-mono text-sky-400 text-base">Rs. {grandTotal}</span>
+                <span className="font-mono text-emerald-400 text-base">Rs. {grandTotal}</span>
               </div>
             </div>
           </div>
 
-          {/* Place Order CTA */}
+          {/* Place Order on WhatsApp CTA */}
           <button
             type="submit"
-            disabled={loading}
-            className="w-full py-3.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-sky-900/40 transition-all cursor-pointer disabled:opacity-50"
-            id="checkout-confirm-place-order-btn"
+            className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/40 transition-all cursor-pointer"
+            id="checkout-confirm-whatsapp-order-btn"
           >
-            {loading ? (
-              <span className="flex items-center gap-2">
-                <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                <span>Connecting to Firestore Database...</span>
-              </span>
-            ) : (
-              <>
-                <span>{isUrdu ? 'آرڈر تصدیق اور جمع کرائیں (Place Order)' : `Confirm Order (Rs. ${grandTotal})`}</span>
-                <ArrowRight className="w-4 h-4" />
-              </>
-            )}
+            <MessageCircle className="w-4 h-4" />
+            <span>
+              {isUrdu 
+                ? `واٹس ایپ پر آرڈر جمع کرائیں (Rs. ${grandTotal})` 
+                : `Submit Order to WhatsApp (+92 302 9443537) • Rs. ${grandTotal}`}
+            </span>
           </button>
         </form>
       </div>

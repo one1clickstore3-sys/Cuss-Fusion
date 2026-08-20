@@ -1,16 +1,13 @@
 import React, { useEffect } from 'react';
 import { FirestoreOrder, Language } from '../types';
+import { WHATSAPP_PHONE_DISPLAY, getWhatsAppUrl } from '../lib/whatsapp';
 import { 
   X, 
   CheckCircle2, 
   Truck, 
-  Phone, 
-  MapPin, 
-  Calendar, 
   MessageCircle, 
-  ExternalLink,
   ShoppingBag,
-  ArrowRight
+  ExternalLink
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -19,7 +16,6 @@ interface OrderConfirmationModalProps {
   onClose: () => void;
   language: Language;
   order: FirestoreOrder | null;
-  onOpenCustomerAccount: () => void;
   onOpenLiveTracker: () => void;
 }
 
@@ -28,7 +24,6 @@ export const OrderConfirmationModal: React.FC<OrderConfirmationModalProps> = ({
   onClose,
   language,
   order,
-  onOpenCustomerAccount,
   onOpenLiveTracker,
 }) => {
   const isUrdu = language === 'ur';
@@ -53,7 +48,7 @@ export const OrderConfirmationModal: React.FC<OrderConfirmationModalProps> = ({
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+          className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
@@ -61,13 +56,15 @@ export const OrderConfirmationModal: React.FC<OrderConfirmationModalProps> = ({
         {/* Success Header */}
         <div className="text-center mb-6">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 mb-3 shadow-lg shadow-emerald-950">
-            <CheckCircle2 className="w-8 h-8 animate-bounce" />
+            <CheckCircle2 className="w-8 h-8" />
           </div>
           <h3 className="text-2xl font-bold font-display text-white">
-            {isUrdu ? 'آرڈر کامیابی سے موصول ہو گیا ہے!' : 'Order Confirmed & Placed!'}
+            {isUrdu ? 'آرڈر واٹس ایپ پر ارسال ہو گیا!' : 'Order Dispatched to WhatsApp!'}
           </h3>
           <p className="text-xs text-slate-400 mt-1">
-            {isUrdu ? 'آپ کا آرڈر فائر بیس ڈیٹا بیس میں محفوظ کر لیا گیا ہے۔' : 'Your order has been permanently recorded in Cloud Firestore.'}
+            {isUrdu 
+              ? `آپ کا آرڈر CUSS FUSION ڈسپیچ کو واٹس ایپ (${WHATSAPP_PHONE_DISPLAY}) پر فارورڈ کر دیا گیا ہے۔` 
+              : `Your order details have been compiled and sent to WhatsApp helpline (${WHATSAPP_PHONE_DISPLAY}).`}
           </p>
 
           <div className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 font-mono text-sm font-bold">
@@ -81,7 +78,7 @@ export const OrderConfirmationModal: React.FC<OrderConfirmationModalProps> = ({
           {/* Products Breakdown */}
           <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2">
             <div className="font-bold text-slate-300 uppercase tracking-wider text-[11px] mb-1">
-              Purchased Hydration:
+              Selected Hydration Items:
             </div>
             {order.items.map((item, idx) => (
               <div key={idx} className="flex justify-between items-center text-slate-300">
@@ -93,7 +90,7 @@ export const OrderConfirmationModal: React.FC<OrderConfirmationModalProps> = ({
             ))}
             <div className="pt-2 border-t border-slate-800 flex justify-between font-bold text-sm text-white">
               <span>Total Amount ({order.paymentMethod.toUpperCase()}):</span>
-              <span className="font-mono text-sky-400">Rs. {order.total}</span>
+              <span className="font-mono text-emerald-400">Rs. {order.total}</span>
             </div>
           </div>
 
@@ -112,9 +109,11 @@ export const OrderConfirmationModal: React.FC<OrderConfirmationModalProps> = ({
           </div>
 
           {/* WhatsApp Notification Notice */}
-          <div className="p-3 bg-emerald-950/30 border border-emerald-500/20 rounded-xl flex items-center gap-2.5 text-emerald-300">
-            <MessageCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>A WhatsApp confirmation has been dispatched to <strong>{order.customerPhone}</strong></span>
+          <div className="p-3.5 bg-emerald-950/40 border border-emerald-500/30 rounded-2xl flex items-center gap-2.5 text-emerald-300">
+            <MessageCircle className="w-5 h-5 text-emerald-400 shrink-0" />
+            <span>
+              If you didn't press send in WhatsApp yet, tap below or chat directly on <strong>{WHATSAPP_PHONE_DISPLAY}</strong>.
+            </span>
           </div>
         </div>
 
@@ -132,17 +131,15 @@ export const OrderConfirmationModal: React.FC<OrderConfirmationModalProps> = ({
             <span>Track Delivery Van</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onOpenCustomerAccount();
-            }}
-            className="w-full sm:w-1/2 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-sky-950 transition-colors cursor-pointer"
+          <a
+            href={getWhatsAppUrl(`Assalam-o-Alaikum, checking status for Order #${order.orderNumber}`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-1/2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-950 transition-colors cursor-pointer"
           >
-            <ShoppingBag className="w-4 h-4" />
-            <span>View in My Account</span>
-          </button>
+            <MessageCircle className="w-4 h-4" />
+            <span>Chat on WhatsApp</span>
+          </a>
         </div>
       </div>
     </div>
